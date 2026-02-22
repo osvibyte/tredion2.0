@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>trEdion - Ingeniería y Soluciones CAD</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0a0a0a; color: #fff; overflow-x: hidden; width: 100%; }
+        header { position: fixed; top: 0; width: 100%; padding: 1.5rem 5%; background: rgba(10,10,10,0.95); border-bottom: 1px solid rgba(255,255,255,0.1); z-index: 1000; }
+        nav { display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto; width: 100%; }
+        .logo { font-size: 1.8rem; font-weight: bold; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; white-space: nowrap; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { color: #fff; text-decoration: none; font-weight: 500; }
+        .nav-links a:hover { color: #667eea; }
+        .nav-right { display: flex; gap: 1rem; align-items: center; }
+        .hamburger { display: none; flex-direction: column; gap: 0.4rem; cursor: pointer; z-index: 1001; }
+        .hamburger span { width: 25px; height: 3px; background: #fff; border-radius: 2px; transition: all 0.3s; }
+        .hamburger.active span:nth-child(1) { transform: rotate(45deg) translateY(10px); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translateY(-10px); }
+        .mobile-menu { display: none; position: fixed; top: 60px; left: 0; right: 0; background: rgba(10,10,10,0.98); border-bottom: 1px solid rgba(255,255,255,0.1); flex-direction: column; padding: 1.5rem; gap: 0.5rem; z-index: 999; width: 100%; }
+        .mobile-menu.active { display: flex; animation: slideDown 0.3s ease-out; }
+        .mobile-menu a { color: #fff; text-decoration: none; padding: 0.8rem 1rem; border-radius: 8px; transition: all 0.3s; display: block; }
+        .mobile-menu a:hover { background: rgba(102,126,234,0.2); color: #667eea; }
+        .hero { min-height: 100vh; display: flex; align-items: center; padding: 8rem 5% 4rem; background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 50%, #2d1b4e 100%); position: relative; overflow: hidden; }
+        .hero::before { content: ''; position: absolute; top: -50%; right: -10%; width: 600px; height: 600px; background: radial-gradient(circle, rgba(102,126,234,0.15), transparent); border-radius: 50%; pointer-events: none; animation: float 8s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(30px); } }
+        .hero-content { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; width: 100%; position: relative; z-index: 1; align-items: center; }
+        .hero-text { display: flex; flex-direction: column; justify-content: center; }
+        .hero-visual { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+        .hero-text p { font-size: 1.3rem; color: #c0d0ff; margin-bottom: 2.5rem; line-height: 1.6; }
+        .cta-buttons { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+        .btn { padding: 0.95rem 2.2rem; border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1); text-decoration: none; letter-spacing: 0.5px; text-transform: uppercase; }
+        .btn-primary { background: linear-gradient(135deg, #667eea, #a855f7); color: white; box-shadow: 0 8px 25px rgba(102,126,234,0.5); border: none; position: relative; overflow: hidden; }
+        .btn-primary::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(135deg, #a855f7, #667eea); transition: left 0.4s; z-index: -1; }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 45px rgba(102,126,234,0.6); }
+        .btn-primary:hover::before { left: 0; }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-secondary { background: rgba(168,85,247,0.1); color: #a855f7; border: 2px solid #a855f7; font-weight: 700; }
+        .btn-secondary:hover { background: rgba(168,85,247,0.2); border-color: #667eea; color: #667eea; box-shadow: 0 8px 25px rgba(168,85,247,0.35); transform: translateY(-3px); }
+        .about { padding: 6rem 5%; background: linear-gradient(135deg, #0a0a0a, #0f0a1e); position: relative; }
+        .about::before { content: ''; position: absolute; top: -100px; left: 10%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(102,126,234,0.12), transparent); border-radius: 50%; pointer-events: none; animation: float 10s ease-in-out infinite; }
+        .about::after { content: ''; position: absolute; bottom: -150px; right: 5%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(168,85,247,0.1), transparent); border-radius: 50%; pointer-events: none; }
+        .about-content { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; position: relative; z-index: 1; }
+        .about-text h2 { font-size: 2.8rem; margin-bottom: 1.5rem; background: linear-gradient(135deg, #fff, #a0a0a0); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .about-text p { font-size: 1.1rem; color: #b0b0b0; margin-bottom: 1.5rem; line-height: 1.8; }
+        .features-list { display: flex; flex-direction: column; gap: 1.2rem; margin-top: 2rem; }
+        .feature-item { display: flex; gap: 1rem; align-items: flex-start; }
+        .feature-icon { font-size: 1.8rem; min-width: 40px; color: #a855f7; filter: drop-shadow(0 0 6px rgba(168,85,247,0.5)); }
+        .feature-text h3 { color: #667eea; font-size: 1.1rem; margin-bottom: 0.3rem; }
+        .feature-text p { color: #888; font-size: 0.95rem; }
+        .about-visual { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; position: relative; z-index: 1; }
+        .info-card { background: linear-gradient(135deg, rgba(102,126,234,0.1), rgba(168,85,247,0.08)); border: 1px solid rgba(102,126,234,0.35); border-radius: 20px; padding: 2rem; transition: all 0.3s; display: flex; flex-direction: column; align-items: center; text-align: center; min-height: 220px; justify-content: center; box-shadow: 0 8px 32px rgba(102,126,234,0.1); }
+        .info-card:hover { transform: translateY(-10px); background: linear-gradient(135deg, rgba(102,126,234,0.15), rgba(168,85,247,0.15)); border-color: #a855f7; box-shadow: 0 20px 50px rgba(168,85,247,0.25); }
+        .info-card h3 { font-size: 1.3rem; margin-bottom: 0.8rem; color: #667eea; }
+        .info-card p { color: #888; line-height: 1.6; }
+        .services { padding: 6rem 5%; background: linear-gradient(135deg, #0f0a1e 0%, #1a0f3e 50%, #0f0a1e 100%); position: relative; }
+        .services::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 300px; background: radial-gradient(ellipse at center, rgba(168,85,247,0.08), transparent); pointer-events: none; }
+        .section-header { text-align: center; max-width: 800px; margin: 0 auto 4rem; }
+        .section-header h2 { font-size: 2.8rem; margin-bottom: 1rem; background: linear-gradient(135deg, #fff, #a0a0a0); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .section-header p { color: #888; font-size: 1.2rem; }
+        .services-grid { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap: 2rem; }
+        .service-card { background: linear-gradient(135deg, rgba(102,126,234,0.06), rgba(168,85,247,0.06)); border: 1px solid rgba(102,126,234,0.25); border-radius: 20px; padding: 2.5rem; transition: all 0.3s; text-align: center; position: relative; z-index: 1; }
+        .service-card:hover { transform: translateY(-12px); border-color: #a855f7; background: linear-gradient(135deg, rgba(102,126,234,0.12), rgba(168,85,247,0.12)); box-shadow: 0 25px 50px rgba(102,126,234,0.4); }
+        .service-icon { font-size: 3rem; margin-bottom: 1rem; color: #a855f7; filter: drop-shadow(0 0 8px rgba(168,85,247,0.6)); }
+        .service-card h3 { font-size: 1.5rem; margin-bottom: 1rem; color: #fff; }
+        .service-card p { color: #b0b0b0; }
+        .contact { padding: 4rem 5%; background: linear-gradient(135deg, #0a0a0a 0%, #1a0f3e 50%, #0f0a1e 100%); position: relative; }
+        .contact::before { content: ''; position: absolute; top: 0; right: 0; width: 400px; height: 400px; background: radial-gradient(circle, rgba(168,85,247,0.12), transparent); border-radius: 50%; pointer-events: none; }
+        .contact::after { content: ''; position: absolute; bottom: -100px; left: 0; width: 300px; height: 300px; background: radial-gradient(circle, rgba(102,126,234,0.08), transparent); border-radius: 50%; pointer-events: none; }
+        .contact-wrapper { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: stretch; position: relative; z-index: 1; }
+        .contact-info { display: flex; flex-direction: column; gap: 1rem; height: 100%; }
+        .contact-card { background: linear-gradient(135deg, rgba(102,126,234,0.08), rgba(168,85,247,0.08)); border: 1px solid rgba(168,85,247,0.3); border-radius: 15px; padding: 1.3rem; transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; flex: 1; }
+        .contact-card::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(168,85,247,0.15), transparent); transition: left 0.5s; }
+        .contact-card:hover { transform: translateY(-8px); border-color: #a855f7; background: linear-gradient(135deg, rgba(102,126,234,0.15), rgba(168,85,247,0.15)); box-shadow: 0 20px 50px rgba(168,85,247,0.3); }
+        .contact-card:hover::before { left: 100%; }
+        .contact-card-icon { font-size: 2rem; margin-bottom: 0.5rem; display: inline-block; color: #a855f7; filter: drop-shadow(0 0 6px rgba(168,85,247,0.5)); }
+        .contact-card h3 { font-size: 1.1rem; margin-bottom: 0.4rem; color: #fff; font-weight: 600; }
+        .contact-card p { color: #aaa; line-height: 1.6; font-size: 0.9rem; }
+        .contact-card a { color: #667eea; text-decoration: none; font-weight: 600; transition: all 0.3s; }
+        .contact-card a:hover { color: #764ba2; text-decoration: underline; }
+        .contact-form { background: linear-gradient(135deg, rgba(102,126,234,0.08), rgba(168,85,247,0.08)); border: 2px solid rgba(168,85,247,0.3); border-radius: 20px; padding: 2rem; display: flex; flex-direction: column; height: 100%; box-shadow: 0 15px 50px rgba(168,85,247,0.2); }
+        .contact-form h3 { background: linear-gradient(135deg, #667eea, #764ba2); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: #fff; font-weight: 600; font-size: 0.95rem; }
+        .form-group input, .form-group textarea { width: 100%; padding: 0.8rem 0.9rem; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(102,126,234,0.2); border-radius: 10px; color: #fff; font-family: inherit; font-size: 0.95rem; transition: all 0.3s; }
+        .form-group input::placeholder, .form-group textarea::placeholder { color: #666; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: #667eea; background: rgba(102,126,234,0.12); box-shadow: 0 0 20px rgba(102,126,234,0.25); }
+        .form-group textarea { resize: vertical; min-height: 130px; font-family: inherit; }
+        .form-message { padding: 1rem 1.2rem; border-radius: 12px; margin-bottom: 1rem; display: none; font-size: 0.95rem; font-weight: 500; border-left: 4px solid; animation: slideDown 0.3s ease-out; }
+        .form-message.success { background: rgba(76,175,80,0.15); border-color: #4CAF50; color: #5fc65f; }
+        .form-message.error { background: rgba(244,67,54,0.15); border-color: #f44336; color: #ff6b6b; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .form-group input:disabled, .form-group textarea:disabled { opacity: 0.6; cursor: not-allowed; }
+        footer { padding: 4rem 5%; background: #050505; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; color: #666; }
+        .whatsapp-float { position: fixed; bottom: 2rem; right: 2rem; background: linear-gradient(135deg, #25d366, #128c7e); border-radius: 50px; display: flex; align-items: center; justify-content: center; padding: 1.2rem 2rem; cursor: pointer; box-shadow: 0 10px 30px rgba(37,211,102,0.4); transition: all 0.3s; z-index: 100; text-decoration: none; color: white; font-weight: 700; gap: 0.5rem; font-size: 1rem; }
+        .whatsapp-float:hover { transform: scale(1.08); box-shadow: 0 15px 40px rgba(37,211,102,0.6); }
+        @media(max-width:1024px) { .hero-content { grid-template-columns: 1fr; gap: 3rem; } .hero-text h1 { font-size: 2.8rem; } .about-content { grid-template-columns: 1fr; } .about-visual { grid-template-columns: repeat(2, 1fr); } .contact-wrapper { grid-template-columns: 1fr; } .btn { padding: 0.9rem 2rem; font-size: 0.95rem; } }
+        @media(max-width:768px) { .hamburger { display: flex; } .nav-links { display: none; } .hero-text h1 { font-size: 2.2rem; } .hero-text p { font-size: 1.1rem; } .nav-links { display: none; } header { padding: 1rem 3%; } .hero { padding: 6rem 3% 3rem; } .about { padding: 3rem 3%; } .services { padding: 3rem 3%; } .contact { padding: 3rem 3%; } .contact-wrapper { grid-template-columns: 1fr; gap: 2rem; } .contact-info { gap: 0.8rem; } .contact-card { padding: 1.2rem; } .contact-form { padding: 1.5rem; height: auto; } .contact-card h3 { font-size: 1rem; } .contact-card p { font-size: 0.85rem; } .services-grid { grid-template-columns: repeat(auto-fit, minmax(250px,1fr)); } .cta-buttons { gap: 1rem; justify-content: center; flex-wrap: wrap; } .btn { padding: 0.9rem 1.5rem; font-size: 0.95rem; } .contact-form .btn { width: 100%; } }
+        @media(max-width:480px) { 
+            header { padding: 0.8rem 5%; } 
+            nav { gap: 0.5rem; } 
+            .logo { font-size: 1.2rem; } 
+            .hero { min-height: auto; padding: 4rem 5% 2rem; } 
+            .hero-content { grid-template-columns: 1fr; gap: 1.2rem; } 
+            .hero-text h1 { font-size: 1.4rem; line-height: 1.15; margin-bottom: 0.6rem; font-weight: 800; word-break: break-word; } 
+            .hero-text p { font-size: 0.8rem; margin-bottom: 1rem; color: #d0d0d0; line-height: 1.4; word-break: break-word; overflow-wrap: break-word; } 
+            .cta-buttons { gap: 0.6rem; justify-content: center; flex-wrap: wrap; } 
+            .btn { padding: 0.7rem 1.2rem; font-size: 0.85rem; border-radius: 10px; } 
+            .hero-visual { grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+            .info-card { padding: 1rem; background: rgba(102,126,234,0.08); border: 1px solid rgba(102,126,234,0.25); min-height: 120px; }
+            .info-card h3 { font-size: 0.85rem; margin-bottom: 0.3rem; }
+            .info-card p { font-size: 0.7rem; line-height: 1.2; }
+            .about-visual { grid-template-columns: repeat(2, 1fr); gap: 1.2rem; } 
+            .info-card { padding: 1.8rem; background: rgba(102,126,234,0.08); border: 1px solid rgba(102,126,234,0.25); } 
+            .info-card h3 { font-size: 1.2rem; margin-bottom: 0.8rem; } 
+            .info-card p { font-size: 0.95rem; line-height: 1.6; }
+            .section-header h2 { font-size: 2.2rem; margin-bottom: 1.2rem; } 
+            .section-header p { font-size: 1rem; line-height: 1.6; } 
+            .services-grid { grid-template-columns: 1fr; gap: 1.5rem; } 
+            .service-card { padding: 2rem 1.5rem; background: rgba(102,126,234,0.06); border: 1px solid rgba(102,126,234,0.2); } 
+            .service-icon { font-size: 2.5rem; } 
+            .service-card h3 { font-size: 1.2rem; } 
+            .service-card p { font-size: 0.95rem; }
+            .about { padding: 3.5rem 4%; } 
+            .about-text h2 { font-size: 2rem; margin-bottom: 1.2rem; } 
+            .about-text p { font-size: 0.95rem; line-height: 1.7; }
+            .feature-item { gap: 1.2rem; }
+            .feature-icon { font-size: 1.8rem; }
+            .feature-text h3 { font-size: 1rem; }
+            .feature-text p { font-size: 0.9rem; }
+            .services { padding: 3.5rem 4%; } 
+            .contact { padding: 3.5rem 4%; } 
+            .contact-wrapper { gap: 1.5rem; } 
+            .contact-info { gap: 1rem; } 
+            .contact-card { padding: 1.3rem; background: rgba(102,126,234,0.07); border: 1px solid rgba(102,126,234,0.25); border-radius: 16px; } 
+            .contact-card-icon { font-size: 2.2rem; margin-bottom: 0.6rem; } 
+            .contact-card h3 { font-size: 1rem; margin-bottom: 0.6rem; } 
+            .contact-card p { font-size: 0.9rem; line-height: 1.6; } 
+            .contact-form { padding: 1.5rem; background: rgba(102,126,234,0.08); border: 2px solid rgba(102,126,234,0.25); } 
+            .contact-form h3 { font-size: 1.2rem; margin-bottom: 1.5rem; } 
+            .form-group { margin-bottom: 1.2rem; } 
+            .form-group label { font-size: 0.9rem; margin-bottom: 0.5rem; font-weight: 700; } 
+            .form-group input, .form-group textarea { padding: 0.75rem 1rem; font-size: 0.95rem; border-radius: 10px; } 
+            .form-group textarea { min-height: 120px; } 
+            .contact-form .btn { width: 100%; padding: 1rem 1.5rem; }
+            .whatsapp-float { bottom: 1.5rem; right: 1.5rem; padding: 0.7rem 1rem; font-size: 0.8rem; } 
+        }
+        @media(max-width:400px) { 
+            header { padding: 0.9rem 2%; } 
+            .hero { padding: 4rem 2% 2.5rem; } 
+            .hero-content { gap: 1.5rem; } 
+            .hero-text h1 { font-size: 1.85rem; margin-bottom: 1.5rem; line-height: 1.3; font-weight: 900; } 
+            .hero-text p { font-size: 0.95rem; margin-bottom: 1.5rem; line-height: 1.5; } 
+            .cta-buttons { gap: 0.8rem; } 
+            .btn { padding: 0.85rem 1.3rem; font-size: 0.9rem; } 
+            .hero-visual { gap: 0.7rem; }
+            .info-card { padding: 1.2rem; min-height: 130px; }
+            .info-card h3 { font-size: 0.95rem; margin-bottom: 0.5rem; }
+            .info-card p { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo" onclick="window.location='index.html'">trEdion</div>
+            <ul class="nav-links">
+                <li><a href="#home">Inicio</a></li>
+                <li><a href="#about">Nosotros</a></li>
+                <li><a href="#services">Servicios</a></li>
+                <li><a href="#contact">Contacto</a></li>
+            </ul>
+            <div class="nav-right">
+                <div class="hamburger" id="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </nav>
+        <div class="mobile-menu" id="mobile-menu">
+            <a href="#home" onclick="closeMobileMenu()">Inicio</a>
+            <a href="#about" onclick="closeMobileMenu()">Nosotros</a>
+            <a href="#services" onclick="closeMobileMenu()">Servicios</a>
+            <a href="#contact" onclick="closeMobileMenu()">Contacto</a>
+        </div>
+    </header>
+
+    <a href="https://wa.link/7ijzgx" target="_blank" class="whatsapp-float" title="Chatea con nosotros en WhatsApp">WhatsApp</a>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Soluciones de <span class="highlight">Ingeniería CAD</span> Profesionales</h1>
+                <p>Diseño, modelado 3D y planos técnicos de alta precisión para tus proyectos. Transformamos tus ideas en realidad.</p>
+                <div class="cta-buttons">
+                    <a href="#about" class="btn btn-primary">Conocer más</a>
+                    <a href="#contact" class="btn btn-secondary">Contactar</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="info-card"><h3>📐 Diseño</h3><p>Planos técnicos precisos</p></div>
+                <div class="info-card"><h3>⚙️ Modelado</h3><p>Modelos 3D detallados</p></div>
+                <div class="info-card"><h3>🔧 Consultoría</h3><p>Asesoría técnica especializada</p></div>
+                <div class="info-card"><h3>📊 Documentación</h3><p>Especificaciones completas</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="about" id="about">
+        <div class="about-content">
+            <div class="about-text">
+                <h2>Sobre Nosotros</h2>
+                <p>Somos un equipo de ingenieros y diseñadores especializados en soluciones CAD de alta calidad. Con años de experiencia en el sector, nos dedicamos a transformar conceptos en diseños precisos y funcionales.</p>
+                <p>Nuestro compromiso es brindar servicios de excelencia, combinando tecnología de punta con creatividad y profesionalismo.</p>
+                
+                <div class="features-list">
+                    <div class="feature-item">
+                        <div class="feature-icon">✓</div>
+                        <div class="feature-text">
+                            <h3>Experiencia Comprobada</h3>
+                            <p>Más de 10 años en el diseño industrial y arquitectónico</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">✓</div>
+                        <div class="feature-text">
+                            <h3>Tecnología Moderna</h3>
+                            <p>Utilizamos softwares de última generación: AutoCAD, SolidWorks, Revit</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">✓</div>
+                        <div class="feature-text">
+                            <h3>Asesoramiento Personalizado</h3>
+                            <p>Analizamos cada proyecto para encontrar la mejor solución</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">✓</div>
+                        <div class="feature-text">
+                            <h3>Entrega a Tiempo</h3>
+                            <p>Cumplimiento garantizado de plazos y presupuestos</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="about-visual">
+                <div class="info-card">
+                    <h3>🎯 Misión</h3>
+                    <p>Proporcionar soluciones de ingeniería y diseño CAD que superen las expectativas de nuestros clientes, utilizando tecnología de vanguardia y talento profesional.</p>
+                </div>
+                <div class="info-card">
+                    <h3>👁️ Visión</h3>
+                    <p>Ser reconocidos como líderes en soluciones de diseño e ingeniería en la región, innovando constantemente para ofrecer servicios de clase mundial.</p>
+                </div>
+                <div class="info-card">
+                    <h3>🌍 Alcance</h3>
+                    <p>Trabajamos con clientes locales e internacionales en diversos sectores: industrial, arquitectónico, automotriz y energético.</p>
+                </div>
+                <div class="info-card">
+                    <h3>💡 Innovación</h3>
+                    <p>Nos mantenemos actualizados con las últimas tendencias y tecnologías en diseño e ingeniería CAD.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="services" id="services">
+        <div class="section-header">
+            <h2>Nuestros Servicios</h2>
+            <p>Ofrecemos una amplia gama de servicios para tus necesidades de diseño e ingeniería</p>
+        </div>
+        <div class="services-grid">
+            <div class="service-card">
+                <div class="service-icon">📐</div>
+                <h3>Planos Técnicos</h3>
+                <p>Elaboración de planos detallados en AutoCAD para proyectos arquitectónicos, eléctricos, mecánicos e industriales con especificaciones técnicas completas.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">🎨</div>
+                <h3>Modelado 3D</h3>
+                <p>Creación de modelos tridimensionales realistas en SolidWorks y Blender para visualización, análisis y presentaciones profesionales.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">⚙️</div>
+                <h3>Diseño Mecánico</h3>
+                <p>Diseño y optimización de componentes mecánicos, máquinas y sistemas industriales con cálculos de resistencia y funcionamiento.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">🏢</div>
+                <h3>Diseño Arquitectónico</h3>
+                <p>Proyectos arquitectónicos completos con planos, renders 3D, especificaciones y documentación técnica para presentación a autoridades.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">📋</div>
+                <h3>Documentación Técnica</h3>
+                <p>Generación de especificaciones, manuales, lista de materiales y documentación completa de proyectos.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">🔧</div>
+                <h3>Revisión y QA</h3>
+                <p>Validación y control de calidad de diseños, verificación de especificaciones y corrección de errores técnicos.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">🏗️</div>
+                <h3>Instalaciones 3D</h3>
+                <p>Modelado completo de instalaciones eléctricas, mecánicas, HVAC y sanitarias integradas en proyectos.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">💼</div>
+                <h3>Soporte Técnico</h3>
+                <p>Asesoramiento post-proyecto, resolución de consultas técnicas y apoyo en implementación de diseños.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact" id="contact">
+        <div class="section-header">
+            <h2>📞 Ponte en Contacto</h2>
+            <p>¿Tienes un proyecto en mente? Nos encantaría escucharte y convertir tu idea en realidad</p>
+        </div>
+        
+        <div class="contact-wrapper">
+            <div class="contact-info">
+                <div class="contact-card">
+                    <div class="contact-card-icon">📧</div>
+                    <h3>Email</h3>
+                    <p>Para consultas sobre proyectos y presupuestos</p>
+                    <a href="mailto:info@tredioningenieria.com">info@tredioningenieria.com</a>
+                </div>
+                <div class="contact-card" style="cursor: pointer;" onclick="window.open('https://wa.link/7ijzgx', '_blank')">
+                    <div class="contact-card-icon">💬</div>
+                    <h3>WhatsApp</h3>
+                    <p>Chat directo para consultas rápidas</p>
+                    <strong style="color:#667eea;">+595 983 477 497</strong>
+                </div>
+                <div class="contact-card">
+                    <div class="contact-card-icon">🌍</div>
+                    <h3>Ubicación</h3>
+                    <p>Trabajamos de forma remota a nivel nacional e internacional</p>
+                    <strong style="color:#667eea;">Ciudad del Este, Paraguay</strong>
+                </div>
+                <div class="contact-card">
+                    <div class="contact-card-icon">⏰</div>
+                    <h3>Horario</h3>
+                    <p>Disponibles para tus proyectos</p>
+                    <strong style="color:#667eea;">Lun-Vie: 9:00-18:00 | 24/7 Consultas</strong>
+                </div>
+            </div>
+            
+            <div class="contact-form">
+                <h3 style="text-align:center;margin-bottom:1.8rem;font-size:1.35rem">Envíanos tu Proyecto</h3>
+                <div class="form-message" id="form-message"></div>
+                <form id="contact-form" style="flex: 1; display: flex; flex-direction: column;">
+                    <div class="form-group">
+                        <label for="name">Nombre Completo *</label>
+                        <input type="text" id="name" name="name" placeholder="Tu nombre completo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" placeholder="tu@ejemplo.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Teléfono</label>
+                        <input type="tel" id="phone" name="phone" placeholder="+595 98X XXX XXX">
+                    </div>
+                    <div class="form-group">
+                        <label for="subject">Tipo de Proyecto *</label>
+                        <input type="text" id="subject" name="subject" placeholder="Ej: Planos Eléctricos, Modelado 3D..." required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Detalles del Proyecto *</label>
+                        <textarea id="message" name="message" placeholder="Cuéntanos sobre tu proyecto, especificaciones, plazos, presupuesto..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;padding:0.85rem;margin-top:auto;font-size:1rem;font-weight:600">Enviar Consulta</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 trEdion - Ingeniería y Soluciones CAD. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        function setupContactForm() {
+            const form = document.getElementById('contact-form');
+            const messageDiv = document.getElementById('form-message');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const name = document.getElementById('name').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const phone = document.getElementById('phone').value.trim();
+                const subject = document.getElementById('subject').value.trim();
+                const message = document.getElementById('message').value.trim();
+                
+                if (!name || !email || !subject || !message) {
+                    showMessage('✗ Por favor completa todos los campos con (*)', 'error', messageDiv);
+                    return;
+                }
+                
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    showMessage('✗ Por favor ingresa un email válido', 'error', messageDiv);
+                    return;
+                }
+                
+                submitBtn.disabled = true;
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = 'Enviando...';
+                
+                try {
+                    const response = await fetch('/api/send-message', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, email, phone, subject, message })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        showMessage('✓ ¡Consulta enviada correctamente! Te contactaremos en breve.', 'success', messageDiv);
+                        form.reset();
+                        setTimeout(() => {
+                            messageDiv.style.display = 'none';
+                        }, 6000);
+                    } else {
+                        showMessage('✗ ' + (result.error || 'Error al enviar la consulta'), 'error', messageDiv);
+                    }
+                } catch (error) {
+                    showMessage('✗ Error de conexión. Intenta de nuevo o contacta por WhatsApp.', 'error', messageDiv);
+                    console.error('Error:', error);
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText;
+                }
+            });
+        }
+        
+        function showMessage(text, type, element) {
+            element.textContent = text;
+            element.className = `form-message ${type}`;
+            element.style.display = 'block';
+        }
+        
+        function setupMobileMenu() {
+            const hamburger = document.getElementById('hamburger');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            if (!hamburger || !mobileMenu) {
+                console.error('Hamburger or mobile menu elements not found');
+                return;
+            }
+            
+            hamburger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                hamburger.classList.toggle('active');
+                mobileMenu.classList.toggle('active');
+            });
+        }
+        
+        function closeMobileMenu() {
+            const hamburger = document.getElementById('hamburger');
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (hamburger && mobileMenu) {
+                hamburger.classList.remove('active');
+                mobileMenu.classList.remove('active');
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            setupContactForm();
+            setupMobileMenu();
+        });
+        
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', e => {
+                e.preventDefault();
+                closeMobileMenu();
+                const target = document.querySelector(a.getAttribute('href'));
+                if(target) target.scrollIntoView({behavior:'smooth'});
+            });
+        });
+    </script>
+</body>
+</html>
